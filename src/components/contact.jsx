@@ -7,31 +7,43 @@ const initialState = {
   email: "",
   message: "",
 };
+
+const STATUS = {
+  IDLE: "idle",
+  SENDING: "sending",
+  SUCCESS: "success",
+  ERROR: "error",
+};
+
 export const Contact = (props) => {
   const [{ name, email, message }, setState] = useState(initialState);
+  const [status, setStatus] = useState(STATUS.IDLE);
 
   const handleChange = (e) => {
     const { name, value } = e.target;
     setState((prevState) => ({ ...prevState, [name]: value }));
   };
   const clearState = () => setState({ ...initialState });
-  
-  
+
   const handleSubmit = (e) => {
     e.preventDefault();
-    console.log(name, email, message);
-    
-    {/* replace below with your own Service ID, Template ID and Public Key from your EmailJS account */ }
-    
+    setStatus(STATUS.SENDING);
+
     emailjs
-      .sendForm("YOUR_SERVICE_ID", "YOUR_TEMPLATE_ID", e.target, "YOUR_PUBLIC_KEY")
+      .sendForm(
+        process.env.REACT_APP_EMAILJS_SERVICE_ID,
+        process.env.REACT_APP_EMAILJS_TEMPLATE_ID,
+        e.target,
+        process.env.REACT_APP_EMAILJS_PUBLIC_KEY
+      )
       .then(
         (result) => {
-          console.log(result.text);
+          setStatus(STATUS.SUCCESS);
           clearState();
         },
         (error) => {
-          console.log(error.text);
+          console.error(error.text);
+          setStatus(STATUS.ERROR);
         }
       );
   };
@@ -58,6 +70,7 @@ export const Contact = (props) => {
                         className="form-control"
                         placeholder="Nombre"
                         required
+                        value={name}
                         onChange={handleChange}
                       />
                       <p className="help-block text-danger"></p>
@@ -72,6 +85,7 @@ export const Contact = (props) => {
                         className="form-control"
                         placeholder="Email"
                         required
+                        value={email}
                         onChange={handleChange}
                       />
                       <p className="help-block text-danger"></p>
@@ -86,13 +100,29 @@ export const Contact = (props) => {
                     rows="4"
                     placeholder="Mensaje"
                     required
+                    value={message}
                     onChange={handleChange}
                   ></textarea>
                   <p className="help-block text-danger"></p>
                 </div>
-                <div id="success"></div>
-                <button type="submit" className="btn btn-custom btn-lg">
-                  Send Message
+                <div id="success">
+                  {status === STATUS.SUCCESS && (
+                    <p className="text-success">
+                      ¡Mensaje enviado con éxito! Te contactaré pronto.
+                    </p>
+                  )}
+                  {status === STATUS.ERROR && (
+                    <p className="text-danger">
+                      Hubo un error al enviar el mensaje. Por favor intenta nuevamente.
+                    </p>
+                  )}
+                </div>
+                <button
+                  type="submit"
+                  className="btn btn-custom btn-lg"
+                  disabled={status === STATUS.SENDING}
+                >
+                  {status === STATUS.SENDING ? "Enviando..." : "Send Message"}
                 </button>
               </form>
             </div>
