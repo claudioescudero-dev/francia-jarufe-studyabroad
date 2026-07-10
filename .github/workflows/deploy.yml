@@ -32,9 +32,33 @@ jobs:
         REACT_APP_EMAILJS_TEMPLATE_ID: ${{ secrets.REACT_APP_EMAILJS_TEMPLATE_ID }}
         REACT_APP_EMAILJS_PUBLIC_KEY: ${{ secrets.REACT_APP_EMAILJS_PUBLIC_KEY }}
 
+    - name: Verify EmailJS secrets were injected into the build
+      run: |
+        status=0
+        for var in REACT_APP_EMAILJS_SERVICE_ID REACT_APP_EMAILJS_TEMPLATE_ID REACT_APP_EMAILJS_PUBLIC_KEY; do
+          value="${!var}"
+          if [ -z "$value" ]; then
+            echo "$var is empty or missing as a repository secret"
+            status=1
+            continue
+          fi
+          if ! grep -rq -- "$value" build/static/js/*.js; then
+            echo "$var did not make it into the production bundle"
+            status=1
+            continue
+          fi
+          echo "$var is set and present in the build"
+        done
+        exit $status
+      env:
+        REACT_APP_EMAILJS_SERVICE_ID: ${{ secrets.REACT_APP_EMAILJS_SERVICE_ID }}
+        REACT_APP_EMAILJS_TEMPLATE_ID: ${{ secrets.REACT_APP_EMAILJS_TEMPLATE_ID }}
+        REACT_APP_EMAILJS_PUBLIC_KEY: ${{ secrets.REACT_APP_EMAILJS_PUBLIC_KEY }}
+
     - name: Deploy to GitHub Pages
       if: github.event_name == 'push'
       uses: peaceiris/actions-gh-pages@v3
       with:
         github_token: ${{ secrets.GITHUB_TOKEN }}
         publish_dir: ./build
+        cname: franciajarufe-studyabroad.com
