@@ -42,6 +42,11 @@ jobs:
             status=1
             continue
           fi
+          if [ "$value" = "YOUR_SERVICE_ID" ] || [ "$value" = "YOUR_TEMPLATE_ID" ] || [ "$value" = "YOUR_PUBLIC_KEY" ]; then
+            echo "$var is still set to its placeholder value, replace it with the real value from dashboard.emailjs.com"
+            status=1
+            continue
+          fi
           if ! grep -rq -- "$value" build/static/js/*.js; then
             echo "$var did not make it into the production bundle"
             status=1
