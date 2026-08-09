@@ -11,7 +11,7 @@ export const Header = (props) => {
           autoPlay
           muted
           loop
-          poster="/api/placeholder/1920/1080"
+          poster="img/intro-bg.jpg"
         >
           {/* Replace the src with your actual video file path */}
           <source src={video} type="video/mp4" />
