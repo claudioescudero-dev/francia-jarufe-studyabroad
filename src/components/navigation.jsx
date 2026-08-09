@@ -18,7 +18,11 @@ export const Navigation = (props) => {
             <span className="icon-bar"></span>{" "}
           </button>
           <a className="navbar-brand page-scroll" href="#page-top">
-            Francia Jarufe
+            <img
+              src="img/logo-fjsa-negro.png"
+              alt="Francia Jarufe Study Abroad"
+              className="navbar-logo"
+            />
           </a>{" "}
         </div>
 
